@@ -7156,9 +7156,195 @@ app.exec()
 
 相关文档：https://doc.qt.io/qt-6/zh/qtquickcontrols-index.html#container-controls
 
+### 70.1 `ApplicationWindow`控件（更新中）
+
+相关文档：https://doc.qt.io/qt-6/zh/qml-qtquick-controls-applicationwindow.html
+
+`ApplicationWindow`控件说是控件，但初次接触的话，基本用法与`Window`对象相比没有区别，不信？请看下面的示例：
+
+```python
+from PySide6.QtGui import QGuiApplication
+from PySide6.QtQml import QQmlApplicationEngine
+
+app = QGuiApplication()
+
+qml_string = '''
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Controls.Fusion
+
+ApplicationWindow {
+    id: 'w'
+    visible: true
+    title: '易森-PySide6'
+    width: 400
+    height: 300
+    color: 'green'
+    Tumbler {
+        x: 100
+        y: 100
+        height: 100
+        model: ['a','b','c']
+        wrap: true
+    }
+}
+'''
+engine = QQmlApplicationEngine()
+engine.loadData(qml_string.encode('utf-8'))
+
+# 检查QML字符串是否有错误
+from PySide6.QtQml import QQmlComponent
+import sys
+comp = QQmlComponent(engine)
+comp.setData(qml_string.encode(),'')
+if comp.isError():
+    sys.exit()
+
+app.exec()
+```
+
+![2027_69.7_1](pyside6_pro.assets/2027_69.7_1.png)
 
 
 
+
+
+然后介绍`ApplicationWindow`控件的不同之处（独特属性）：
+
+
+
+```python
+from PySide6.QtGui import QGuiApplication
+from PySide6.QtQml import QQmlApplicationEngine
+
+app = QGuiApplication()
+
+qml_string = '''
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Controls.Fusion
+
+ApplicationWindow {
+    id: 'w'
+    visible: true
+    title: '易森-PySide6'
+    width: 400
+    height: 300
+    color: 'green'
+    
+    menuBar: ToolBar {
+        Button {
+            text: '菜单栏'
+        }
+    }
+
+    header: ToolBar {
+        Button {
+            text: '工具栏'
+        }
+    }
+
+    footer: ToolBar {
+        Button {
+            text: '状态栏'
+        }
+    }
+}
+'''
+
+engine = QQmlApplicationEngine()
+engine.loadData(qml_string.encode('utf-8'))
+
+# 检查QML字符串是否有错误
+from PySide6.QtQml import QQmlComponent
+import sys
+comp = QQmlComponent(engine)
+comp.setData(qml_string.encode(),'')
+if comp.isError():
+    sys.exit()
+
+app.exec()
+```
+
+![2027_70.1_1](pyside6_pro.assets/2027_70.1_1.png)
+
+
+
+### 70.1 `xxx`控件
+
+相关文档：
+
+
+
+
+
+### 70.1 `xxx`控件
+
+相关文档：
+
+
+
+
+
+### 70.1 `xxx`控件
+
+相关文档：
+
+
+
+
+
+### 70.1 `xxx`控件
+
+相关文档：
+
+
+
+
+
+### 70.1 `xxx`控件
+
+相关文档：
+
+
+
+
+
+### 70.1 `xxx`控件
+
+相关文档：
+
+
+
+
+
+### 70.1 `xxx`控件
+
+相关文档：
+
+
+
+
+
+### 70.1 `xxx`控件
+
+相关文档：
+
+
+
+
+
+### 70.1 `xxx`控件
+
+相关文档：
+
+
+
+
+
+### 70.1 `xxx`控件
+
+相关文档：
 
 
 

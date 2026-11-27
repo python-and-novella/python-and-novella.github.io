@@ -43,6 +43,20 @@ def post_filter(links:list):
                 file_urls.append(unquote(i))
     return file_urls
 
-with open(f'{current_dir}/0.python_url_nju.txt','w') as f:
+answer = input(f'下载选d，生成下载链接选s，其余直接退出：')
+if answer == 's':
+    with open(f'{current_dir}/0.python_url_nju.txt','w') as f:
+        for i in post_filter(get_download_url(python_url)):
+            f.write(i+'\n')
+elif answer == 'd':
+    import webbrowser, time
     for i in post_filter(get_download_url(python_url)):
-        f.write(i+'\n')
+        webbrowser.open_new_tab(i)
+        time.sleep(1)
+else:
+    import sys
+    sys.exit()
+	
+
+        
+

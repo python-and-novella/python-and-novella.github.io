@@ -69,6 +69,6 @@ for url,wait_time in server_urls:
     webbrowser.open_new_tab(url)
     time.sleep(wait_time)
     
-for url,wait_time  in server_web_urls:
+for url,wait_time in server_web_urls:
     webbrowser.open_new_tab(url)
     time.sleep(wait_time)

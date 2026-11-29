@@ -6786,6 +6786,8 @@ app.exec()
 
 相关文档：https://doc.qt.io/qt-6/zh/qtquickcontrols-index.html#input-controls
 
+通过输入控件，用户将数据提供给程序，程序才能将其处理，得到用户所需的结果。因此，输入控件就是程序的获取信息的重要来源，也是用户控制程序的主要途径。
+
 ### 69.1 `ComboBox`控件
 
 相关文档：https://doc.qt.io/qt-6/zh/qml-qtquick-controls-combobox.html
@@ -7156,11 +7158,18 @@ app.exec()
 
 相关文档：https://doc.qt.io/qt-6/zh/qtquickcontrols-index.html#container-controls
 
-### 70.1 `ApplicationWindow`控件（更新中）
+虽然大部分控件可以当作容器使用，在里面嵌入其他控件，但很多控件本身有内容，嵌入其他控件会导致内容重叠，且不方便管理。
 
-相关文档：https://doc.qt.io/qt-6/zh/qml-qtquick-controls-applicationwindow.html
+于是，一种本身没有内容或者没有太多内容的专门控件应运而生。此类控件有的可以提供额外的内容，大部分可以为嵌入的其他控件提供布局方案，最终目的都是为了更好地展示嵌入的控件。这类甘为绿叶的控件就是容器控件。
 
-`ApplicationWindow`控件说是控件，但初次接触的话，基本用法与`Window`对象相比没有区别，不信？请看下面的示例：
+### 70.1 `ApplicationWindow`控件和`Page`控件
+
+相关文档：
+
+- https://doc.qt.io/qt-6/zh/qml-qtquick-controls-applicationwindow.html
+- https://doc.qt.io/qt-6/zh/qml-qtquick-controls-page.html
+
+`ApplicationWindow`控件说是控件，但初次接触的话，基本用法与`Window`对象相比没有区别，一时让人分辨不清。不信？请看下面的示例：
 
 ```python
 from PySide6.QtGui import QGuiApplication
@@ -7205,13 +7214,11 @@ app.exec()
 
 ![2027_69.7_1](pyside6_pro.assets/2027_69.7_1.png)
 
+代码来自之前`Tumbler`控件的示例，笔者将代表窗口的`Window`对象直接换成了`ApplicationWindow`控件（只替换了一处），外观却没有任何改变。
 
+当然，只是简单用一下，很难看出区别，`ApplicationWindow`控件的不同之处需要深入挖掘，要不然二者没有区别，何必单独创造该控件？
 
-
-
-然后介绍`ApplicationWindow`控件的不同之处（独特属性）：
-
-
+`ApplicationWindow`控件的独特在于其属性，比如下面示例中的`menuBar`属性、`header`属性、`footer`属性：
 
 ```python
 from PySide6.QtGui import QGuiApplication
@@ -7268,83 +7275,569 @@ app.exec()
 
 ![2027_70.1_1](pyside6_pro.assets/2027_70.1_1.png)
 
+运行结果直观地展现了这三个属性的作用：
 
+- `menuBar`属性，表示菜单栏，紧挨着窗口的标题栏，常用于放置菜单。
+- `header`属性，表示窗口内容的页眉，在窗口内容区域中，除了菜单栏之外，页眉是最上面的。
+- `footer`属性，表示窗口内容的页脚，窗口内容区域中最下面的。
 
-### 70.1 `xxx`控件
+这三个属性对应区域都有固定的位置，并且始终填充可用宽度。
 
-相关文档：
+有的读者看到了页眉、页脚，很喜欢这种自带固定区域的控件。但是，`ApplicationWindow`控件只能当作窗口使用，没法嵌入其他控件之中。好在具备相同属性（页眉、页脚）的`Page`控件弥补了无法嵌入的不足：
 
+```python
+from PySide6.QtGui import QGuiApplication
+from PySide6.QtQml import QQmlApplicationEngine
 
+app = QGuiApplication()
 
+qml_string = '''
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Controls.Fusion
 
+Window {
+    id: 'w'
+    visible: true
+    title: '易森-PySide6'
+    width: 400
+    height: 300
+    color: 'green'
+    
+    Page {
+        x: 10
+        y: 12
+        width: 300
+        height: 200
+        header: Button {
+            text: '页眉'
+        }
 
-### 70.1 `xxx`控件
+        footer: Button {
+            text: '页脚'
+        }
+    }
+}
+'''
 
-相关文档：
+engine = QQmlApplicationEngine()
+engine.loadData(qml_string.encode('utf-8'))
 
+# 检查QML字符串是否有错误
+from PySide6.QtQml import QQmlComponent
+import sys
+comp = QQmlComponent(engine)
+comp.setData(qml_string.encode(),'')
+if comp.isError():
+    sys.exit()
 
+app.exec()
+```
 
+![2027_70.1_2](pyside6_pro.assets/2027_70.1_2.png)
 
-
-### 70.1 `xxx`控件
-
-相关文档：
-
-
-
-
-
-### 70.1 `xxx`控件
-
-相关文档：
-
-
-
-
-
-### 70.1 `xxx`控件
-
-相关文档：
-
-
-
-
-
-### 70.1 `xxx`控件
-
-相关文档：
-
-
-
-
-
-### 70.1 `xxx`控件
-
-相关文档：
-
-
-
-
-
-### 70.1 `xxx`控件
-
-相关文档：
-
-
-
-
-
-### 70.1 `xxx`控件
+### 70.2 `Frame`控件、`GroupBox`控件和`Pane`控件
 
 相关文档：
 
+- https://doc.qt.io/qt-6/zh/qml-qtquick-controls-frame.html
+- https://doc.qt.io/qt-6/zh/qml-qtquick-controls-groupbox.html
+- https://doc.qt.io/qt-6/zh/qml-qtquick-controls-pane.html
 
+`Frame`控件的效果很简单，就是提供一个边框：
 
+```python
+from PySide6.QtGui import QGuiApplication
+from PySide6.QtQml import QQmlApplicationEngine
 
+app = QGuiApplication()
 
-### 70.1 `xxx`控件
+qml_string = '''
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Controls.Fusion
+
+Window {
+    id: 'w'
+    visible: true
+    title: '易森-PySide6'
+    width: 400
+    height: 300
+    color: 'green'
+    
+    Frame {
+        x: 100
+        y: 120
+        width: 140
+        height:50
+        TextField {
+            text: 'Hello\nWorld'
+        }
+    }
+}
+'''
+
+engine = QQmlApplicationEngine()
+engine.loadData(qml_string.encode('utf-8'))
+
+# 检查QML字符串是否有错误
+from PySide6.QtQml import QQmlComponent
+import sys
+comp = QQmlComponent(engine)
+comp.setData(qml_string.encode(),'')
+if comp.isError():
+    sys.exit()
+
+app.exec()
+```
+
+![2027_70.2_1](pyside6_pro.assets/2027_70.2_1.png)
+
+`GroupBox`控件的效果和`Frame`控件类似，直接替换的话，甚至看不出区别：
+
+```python
+from PySide6.QtGui import QGuiApplication
+from PySide6.QtQml import QQmlApplicationEngine
+
+app = QGuiApplication()
+
+qml_string = '''
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Controls.Fusion
+
+Window {
+    id: 'w'
+    visible: true
+    title: '易森-PySide6'
+    width: 400
+    height: 300
+    color: 'green'
+    
+    GroupBox {
+        x: 100
+        y: 120
+        width: 140
+        height:50
+        TextField {
+            text: 'Hello\nWorld'
+        }
+    }
+}
+'''
+
+engine = QQmlApplicationEngine()
+engine.loadData(qml_string.encode('utf-8'))
+
+# 检查QML字符串是否有错误
+from PySide6.QtQml import QQmlComponent
+import sys
+comp = QQmlComponent(engine)
+comp.setData(qml_string.encode(),'')
+if comp.isError():
+    sys.exit()
+
+app.exec()
+```
+
+![2027_70.2_2](pyside6_pro.assets/2027_70.2_2.png)
+
+有眼尖的读者可能会发现：边框的圆角不同！
+
+虽然细微，但这确实是一处区别。不过，`GroupBox`控件相比于`Frame`控件，更明显的区别，在于其多了可以显示内容的标题区域（控件的左上角外侧或附近，样式、位置取决于主题）。
+
+如果内容只是字符串，可以设置为`title`属性：
+
+```python
+from PySide6.QtGui import QGuiApplication
+from PySide6.QtQml import QQmlApplicationEngine
+
+app = QGuiApplication()
+
+qml_string = '''
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Controls.Fusion
+
+Window {
+    id: 'w'
+    visible: true
+    title: '易森-PySide6'
+    width: 400
+    height: 300
+    color: 'green'
+    
+    GroupBox {
+        x: 100
+        y: 120
+        width: 140
+        height:80
+        title: '标题'
+        TextField {
+            text: 'Hello\nWorld'
+        }
+    }
+}
+'''
+
+engine = QQmlApplicationEngine()
+engine.loadData(qml_string.encode('utf-8'))
+
+# 检查QML字符串是否有错误
+from PySide6.QtQml import QQmlComponent
+import sys
+comp = QQmlComponent(engine)
+comp.setData(qml_string.encode(),'')
+if comp.isError():
+    sys.exit()
+
+app.exec()
+```
+
+![2027_70.2_3](pyside6_pro.assets/2027_70.2_3.png)
+
+如果内容是控件，只能设置为`label`属性：
+
+```python
+from PySide6.QtGui import QGuiApplication
+from PySide6.QtQml import QQmlApplicationEngine
+
+app = QGuiApplication()
+
+qml_string = '''
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Controls.Fusion
+
+Window {
+    id: 'w'
+    visible: true
+    title: '易森-PySide6'
+    width: 400
+    height: 300
+    color: 'green'
+    
+    GroupBox {
+        x: 100
+        y: 120
+        width: 140
+        height:80
+        label: Button {
+            text: '按钮'
+        }
+        TextField {
+            text: 'Hello\nWorld'
+        }
+    }
+}
+'''
+
+engine = QQmlApplicationEngine()
+engine.loadData(qml_string.encode('utf-8'))
+
+# 检查QML字符串是否有错误
+from PySide6.QtQml import QQmlComponent
+import sys
+comp = QQmlComponent(engine)
+comp.setData(qml_string.encode(),'')
+if comp.isError():
+    sys.exit()
+
+app.exec()
+```
+
+![2027_70.2_4](pyside6_pro.assets/2027_70.2_4.png)
+
+`Frame`控件提供了边框，但背景是透明的，`Pane`控件则与之不同，背景默认使用主题颜色：
+
+```python
+from PySide6.QtGui import QGuiApplication
+from PySide6.QtQml import QQmlApplicationEngine
+
+app = QGuiApplication()
+
+qml_string = '''
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Controls.Fusion
+
+Window {
+    id: 'w'
+    visible: true
+    title: '易森-PySide6'
+    width: 400
+    height: 300
+    color: 'green'
+    
+    Pane {
+        x: 100
+        y: 120
+        width: 140
+        height:50
+        TextField {
+            text: 'Hello\nWorld'
+        }
+    }
+}
+'''
+
+engine = QQmlApplicationEngine()
+engine.loadData(qml_string.encode('utf-8'))
+
+# 检查QML字符串是否有错误
+from PySide6.QtQml import QQmlComponent
+import sys
+comp = QQmlComponent(engine)
+comp.setData(qml_string.encode(),'')
+if comp.isError():
+    sys.exit()
+
+app.exec()
+```
+
+![2027_70.2_5](pyside6_pro.assets/2027_70.2_5.png)
+
+### 70.3 `ToolBar`控件和`TabBar`控件（更新中）
 
 相关文档：
+
+- https://doc.qt.io/qt-6/zh/qml-qtquick-controls-toolbar.html
+- https://doc.qt.io/qt-6/zh/qml-qtquick-controls-tabbar.html
+
+
+
+（`ToolBar`控件用法简单，回顾示例）
+
+
+
+```python
+from PySide6.QtGui import QGuiApplication
+from PySide6.QtQml import QQmlApplicationEngine
+
+app = QGuiApplication()
+
+qml_string = '''
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Controls.Fusion
+
+ApplicationWindow {
+    id: 'w'
+    visible: true
+    title: '易森-PySide6'
+    width: 400
+    height: 300
+    color: 'green'
+    
+    menuBar: ToolBar {
+        Button {
+            text: '菜单栏'
+        }
+    }
+
+    header: ToolBar {
+        Button {
+            text: '工具栏'
+        }
+    }
+
+    footer: ToolBar {
+        Button {
+            text: '状态栏'
+        }
+    }
+}
+'''
+
+engine = QQmlApplicationEngine()
+engine.loadData(qml_string.encode('utf-8'))
+
+# 检查QML字符串是否有错误
+from PySide6.QtQml import QQmlComponent
+import sys
+comp = QQmlComponent(engine)
+comp.setData(qml_string.encode(),'')
+if comp.isError():
+    sys.exit()
+
+app.exec()
+```
+
+
+
+
+
+（注意，调整`position`属性并不是修改控件的位置，而是修改部分样式，并且该控件用在`ApplicationWindow`控件和`Page`控件中时，系统会自动设置该属性的值，无法单独指定）
+
+
+
+```python
+from PySide6.QtGui import QGuiApplication
+from PySide6.QtQml import QQmlApplicationEngine
+
+app = QGuiApplication()
+
+qml_string = '''
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Controls.Fusion
+
+Window {
+    id: 'w'
+    visible: true
+    title: '易森-PySide6'
+    width: 400
+    height: 300
+    color: 'green'
+
+    ToolBar {
+        x: 10
+        y: 20
+        width: 100
+        height: 40
+        position: ToolBar.Header
+        Button {
+            text: '菜单栏'
+        }
+    }
+    
+    ToolBar {
+        x: 10
+        y: 80
+        width: 100
+        height: 40
+        position: ToolBar.Footer
+        Button {
+            text: '菜单栏'
+        }
+    }
+}
+'''
+
+engine = QQmlApplicationEngine()
+engine.loadData(qml_string.encode('utf-8'))
+
+# 检查QML字符串是否有错误
+from PySide6.QtQml import QQmlComponent
+import sys
+comp = QQmlComponent(engine)
+comp.setData(qml_string.encode(),'')
+if comp.isError():
+    sys.exit()
+
+app.exec()
+```
+
+
+
+
+
+（`TabBar`控件类似`ToolBar`控件，但只能嵌入`TabButton`控件，并且`TabButton`控件默认自动填充）
+
+
+
+```python
+from PySide6.QtGui import QGuiApplication
+from PySide6.QtQml import QQmlApplicationEngine
+
+app = QGuiApplication()
+
+qml_string = '''
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Controls.Fusion
+
+ApplicationWindow {
+    id: 'w'
+    visible: true
+    title: '易森-PySide6'
+    width: 400
+    height: 300
+    color: 'green'
+    
+    menuBar: TabBar {
+        TabButton {
+            text: '菜单栏1'
+        }
+        TabButton {
+            text: '菜单栏2'
+        }
+    }
+
+    header: TabBar {
+        TabButton {
+            text: '工具栏1'
+        }
+        TabButton {
+            text: '工具栏2'
+        }
+        TabButton {
+            text: '工具栏3'
+        }
+    }
+
+    footer: TabBar {
+        TabButton {
+            text: '状态栏1'
+        }
+        TabButton {
+            text: '状态栏2'
+        }
+    }
+}
+'''
+
+engine = QQmlApplicationEngine()
+engine.loadData(qml_string.encode('utf-8'))
+
+# 检查QML字符串是否有错误
+from PySide6.QtQml import QQmlComponent
+import sys
+comp = QQmlComponent(engine)
+comp.setData(qml_string.encode(),'')
+if comp.isError():
+    sys.exit()
+
+app.exec()
+```
+
+
+
+
+
+### 70.4 `xxx`控件（更新中）
+
+相关文档：https://doc.qt.io/qt-6/zh/qml-qtquick-controls-scrollview.html
+
+
+
+
+
+
+
+### 70.5 `xxx`控件（更新中）
+
+相关文档：https://doc.qt.io/qt-6/zh/qml-qtquick-controls-splitview.html
+
+
+
+
+
+
+
+### 70.6 `xxx`控件（更新中）
+
+相关文档：https://doc.qt.io/qt-6/zh/qml-qtquick-controls-stackview.html
+
+
+
+
+
+### 70.7 `xxx`控件（更新中）
+
+相关文档：https://doc.qt.io/qt-6/zh/qml-qtquick-controls-swipeview.html
+
+
 
 
 

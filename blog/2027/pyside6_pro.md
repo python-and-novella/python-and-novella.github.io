@@ -7597,18 +7597,14 @@ app.exec()
 
 ![2027_70.2_5](pyside6_pro.assets/2027_70.2_5.png)
 
-### 70.3 `ToolBar`控件和`TabBar`控件（更新中）
+### 70.3 `ToolBar`控件和`TabBar`控件
 
 相关文档：
 
 - https://doc.qt.io/qt-6/zh/qml-qtquick-controls-toolbar.html
 - https://doc.qt.io/qt-6/zh/qml-qtquick-controls-tabbar.html
 
-
-
-（`ToolBar`控件用法简单，回顾示例）
-
-
+`ToolBar`控件用法简单，前面介绍`ApplicationWindow`控件时有相关示例，这里简单回顾一下：
 
 ```python
 from PySide6.QtGui import QGuiApplication
@@ -7663,13 +7659,13 @@ if comp.isError():
 app.exec()
 ```
 
+![2027_70.1_1](pyside6_pro.assets/2027_70.1_1.png)
 
+从表面上看，`ToolBar`控件似乎只是一个简单的容器，没有什么特别之处，但这里还是有必要单独说一下该控件的`position`属性。
 
+注意，调整`position`属性并不是修改控件的位置，而是修改部分样式，并且该控件用在`ApplicationWindow`控件和`Page`控件中时，系统会自动设置该属性的值，无法单独指定。
 
-
-（注意，调整`position`属性并不是修改控件的位置，而是修改部分样式，并且该控件用在`ApplicationWindow`控件和`Page`控件中时，系统会自动设置该属性的值，无法单独指定）
-
-
+`position`属性的示例如下：
 
 ```python
 from PySide6.QtGui import QGuiApplication
@@ -7728,13 +7724,11 @@ if comp.isError():
 app.exec()
 ```
 
+![2027_70.3_1](pyside6_pro.assets/2027_70.3_1.png)
 
+读者可以在上图中看到`position`属性为不同值时的轻微差异。
 
-
-
-（`TabBar`控件类似`ToolBar`控件，但只能嵌入`TabButton`控件，并且`TabButton`控件默认自动填充）
-
-
+`TabBar`控件用法与`ToolBar`控件类似，但其只能嵌入`TabButton`控件，并且`TabButton`控件默认为自动填充可用宽度，因为该控件从名字上看，常用于充当选项卡的标签栏：
 
 ```python
 from PySide6.QtGui import QGuiApplication
@@ -7801,9 +7795,7 @@ if comp.isError():
 app.exec()
 ```
 
-
-
-
+![2027_70.3_2](pyside6_pro.assets/2027_70.3_2.png)
 
 ### 70.4 `xxx`控件（更新中）
 

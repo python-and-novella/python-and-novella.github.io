@@ -7797,15 +7797,63 @@ app.exec()
 
 ![2027_70.3_2](pyside6_pro.assets/2027_70.3_2.png)
 
-### 70.4 `xxx`控件（更新中）
+### 70.4 `ScrollView`控件
 
 相关文档：https://doc.qt.io/qt-6/zh/qml-qtquick-controls-scrollview.html
 
+窗口再大，也没法完整展示尺寸过大的控件。在QtWidgets程序中，使用`QScrollArea`滚动区域控件，让有限的区域滚动起来，可以得到理论上无限大的实际区域，堪称空间魔法。而在QtQuick程序中，对应的QML控件——`ScrollView`控件也有同样的效果：
 
+```python
+from PySide6.QtGui import QGuiApplication
+from PySide6.QtQml import QQmlApplicationEngine
 
+app = QGuiApplication()
 
+qml_string = '''
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Controls.Fusion
 
+Window {
+    id: 'w'
+    visible: true
+    title: '易森-PySide6'
+    width: 400
+    height: 300
+    color: 'green'
 
+    ScrollView {
+        x: 10
+        y: 20
+        width: 150
+        height: 50
+        Column {
+            Button {
+                width: 200
+                height: 100
+                palette.buttonText: 'black'
+                text: '按钮'
+            }
+        }
+    }
+}
+'''
+
+engine = QQmlApplicationEngine()
+engine.loadData(qml_string.encode('utf-8'))
+
+# 检查QML字符串是否有错误
+from PySide6.QtQml import QQmlComponent
+import sys
+comp = QQmlComponent(engine)
+comp.setData(qml_string.encode(),'')
+if comp.isError():
+    sys.exit()
+
+app.exec()
+```
+
+![2027_70.4_1](pyside6_pro.assets/2027_70.4_1.png)
 
 ### 70.5 `xxx`控件（更新中）
 

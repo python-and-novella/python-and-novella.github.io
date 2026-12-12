@@ -7154,7 +7154,7 @@ app.exec()
 
 ![2027_69.7_1](pyside6_pro.assets/2027_69.7_1.png)
 
-## 70 QML控件——容器控件（更新中）
+## 70 QML控件——容器控件
 
 相关文档：https://doc.qt.io/qt-6/zh/qtquickcontrols-index.html#container-controls
 
@@ -7855,49 +7855,870 @@ app.exec()
 
 ![2027_70.4_1](pyside6_pro.assets/2027_70.4_1.png)
 
-### 70.5 `xxx`控件（更新中）
+### 70.5 `SplitView`控件
 
 相关文档：https://doc.qt.io/qt-6/zh/qml-qtquick-controls-splitview.html
 
+`ScrollView`控件的空间魔法是滚动显示更多，`SplitView`控件的空间魔法则是自由调整分隔区域的大小。
 
+如果想要让用户自由调整分隔区域的大小，`SplitView`控件无疑是最好的选择：
 
+```python
+from PySide6.QtGui import QGuiApplication
+from PySide6.QtQml import QQmlApplicationEngine
 
+app = QGuiApplication()
 
+qml_string = '''
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Controls.Fusion
 
+Window {
+    id: 'w'
+    visible: true
+    title: '易森-PySide6'
+    width: 400
+    height: 300
+    color: 'green'
 
-### 70.6 `xxx`控件（更新中）
+    SplitView {
+        x: 10
+        y: 20
+        width: 300
+        height: 50
+        Button {
+            SplitView.preferredWidth: 50
+            palette.buttonText: 'black'
+            text: '按钮1'
+        }
+        Button {
+            SplitView.preferredWidth: 100
+            palette.buttonText: 'black'
+            text: '按钮2'
+        }
+        Button {
+            SplitView.preferredWidth: 150
+            palette.buttonText: 'black'
+            text: '按钮3'
+        }
+    }
+}
+'''
 
-相关文档：https://doc.qt.io/qt-6/zh/qml-qtquick-controls-stackview.html
+engine = QQmlApplicationEngine()
+engine.loadData(qml_string.encode('utf-8'))
 
+# 检查QML字符串是否有错误
+from PySide6.QtQml import QQmlComponent
+import sys
+comp = QQmlComponent(engine)
+comp.setData(qml_string.encode(),'')
+if comp.isError():
+    sys.exit()
 
+app.exec()
+```
 
+![2027_70.5_1](pyside6_pro.assets/2027_70.5_1.gif)
 
+如上图所示，拖动分隔线，即可自由分配每个区域的大小。
 
-### 70.7 `xxx`控件（更新中）
+### 70.6 `SwipeView`控件
 
 相关文档：https://doc.qt.io/qt-6/zh/qml-qtquick-controls-swipeview.html
 
+`SwipeView`控件的空间魔法同样别具一格：看上去只能显示一个子控件，一旦用鼠标拖动、滚动子控件，就能看到子控件滑动的过程，发现隐藏的空间：
 
+```python
+from PySide6.QtGui import QGuiApplication
+from PySide6.QtQml import QQmlApplicationEngine
 
+app = QGuiApplication()
 
+qml_string = '''
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Controls.Fusion
 
+Window {
+    id: 'w'
+    visible: true
+    title: '易森-PySide6'
+    width: 400
+    height: 300
+    color: 'green'
 
+    SwipeView {
+        x: 10
+        y: 20
+        width: 100
+        height: 50
+        clip: true
+        Button {
+            palette.buttonText: 'black'
+            text: '按钮1'
+        }
+        Button {
+            palette.buttonText: 'black'
+            text: '按钮2'
+        }
+        Button {
+            palette.buttonText: 'black'
+            text: '按钮3'
+        }
+    }
+}
+'''
 
-## 7x QML控件——弹出控件（更新中）
+engine = QQmlApplicationEngine()
+engine.loadData(qml_string.encode('utf-8'))
+
+# 检查QML字符串是否有错误
+from PySide6.QtQml import QQmlComponent
+import sys
+comp = QQmlComponent(engine)
+comp.setData(qml_string.encode(),'')
+if comp.isError():
+    sys.exit()
+
+app.exec()
+```
+
+![2027_70.6_1](pyside6_pro.assets/2027_70.6_1.gif)
+
+## 71 QML基础——`Item`类
+
+### 71.1 初识`Item`类——可视对象的基类
+
+之前介绍过不少控件，也在示例中用到了不少可视对象（四边形等非控件对象）。有的读者在看完相关文档之后，难免好奇：位置属性如`x`，大小属性如`width`，这些属性笔者几乎时刻在用，为什么不介绍？
+
+当然，属性从名字上看简单直观是笔者不介绍的原因之一，另一个原因就是这些属性其实都源自可视对象的基类——`Item`类，如果读者熟悉`Item`类，这些属性的用法自然手到擒来。
+
+简单来说，所有可视对象都是`Item`类的子类，因此，对于简单的可视对象而言，直接将其替换为`Item`类，差别不大：
+
+```python
+from PySide6.QtGui import QGuiApplication
+from PySide6.QtQml import QQmlApplicationEngine
+
+app = QGuiApplication()
+
+qml_string = '''
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Controls.Fusion
+
+Window {
+    id: 'w'
+    visible: true
+    title: '易森-PySide6'
+    width: 400
+    height: 300
+    color: 'green'
+
+    Rectangle {
+        x: 100
+        y: 100
+        width: 150
+        height: 100
+        Rectangle {
+            x: 0
+            y: 0
+            width: 100
+            height: 50
+            color: 'red'
+        }
+        Rectangle {
+            x: 10
+            y: 10
+            width: 100
+            height: 50
+            color: 'blue'
+        }
+    }
+}
+'''
+
+engine = QQmlApplicationEngine()
+engine.loadData(qml_string.encode('utf-8'))
+
+# 检查QML字符串是否有错误
+from PySide6.QtQml import QQmlComponent
+import sys
+comp = QQmlComponent(engine)
+comp.setData(qml_string.encode(),'')
+if comp.isError():
+    sys.exit()
+
+app.exec()
+```
+
+![2027_71.1_1](pyside6_pro.assets/2027_71.1_1.png)
+
+将最外层的`Rectangle`替换为`Item`之后，位置不变，只是最外层的背景颜色没了：
+
+```python
+from PySide6.QtGui import QGuiApplication
+from PySide6.QtQml import QQmlApplicationEngine
+
+app = QGuiApplication()
+
+qml_string = '''
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Controls.Fusion
+
+Window {
+    id: 'w'
+    visible: true
+    title: '易森-PySide6'
+    width: 400
+    height: 300
+    color: 'green'
+
+    Item {
+        x: 100
+        y: 100
+        width: 150
+        height: 100
+        Rectangle {
+            x: 0
+            y: 0
+            width: 100
+            height: 50
+            color: 'red'
+        }
+        Rectangle {
+            x: 10
+            y: 10
+            width: 100
+            height: 50
+            color: 'blue'
+        }
+    }
+}
+'''
+
+engine = QQmlApplicationEngine()
+engine.loadData(qml_string.encode('utf-8'))
+
+# 检查QML字符串是否有错误
+from PySide6.QtQml import QQmlComponent
+import sys
+comp = QQmlComponent(engine)
+comp.setData(qml_string.encode(),'')
+if comp.isError():
+    sys.exit()
+
+app.exec()
+```
+
+![2027_71.1_2](pyside6_pro.assets/2027_71.1_2.png)
+
+因此，如果需要一个隐形容器放置控件，`Item`类是个不错的选择。
+
+### 71.2 `Item`类的属性——可视对象的通用属性
+
+相关文档：https://doc.qt.io/qt-6/zh/qml-qtquick-item.html
+
+上一节说所有可视对象都是`Item`类的子类，替换操作侧面证实了此事：部分属性在`Item`类中依然可用，因为这些属性就是从`Item`类继承过来的。
+
+不过，替换操作也导致矩形失去了背景颜色，这是因为背景颜色是子类额外定义的属性，`Item`类默认没有相关属性。
+
+从`Item`类继承过来的属性会变成可视对象的通用属性。因此，只要掌握`Item`类的属性，可视对象的常用属性就掌握了大部分。
+
+`Item`类的属性可以参考 https://doc.qt.io/qt-6/zh/qml-qtquick-item.html#properties ，基本都很简单，这里就不详细展开，只挑几个重点说一下。
+
+`opacity`属性表示透明度，该属性为小数类型，范围为`0`到`1`，对应透明度的百分数：
+
+```python
+from PySide6.QtGui import QGuiApplication
+from PySide6.QtQml import QQmlApplicationEngine
+
+app = QGuiApplication()
+
+qml_string = '''
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Controls.Fusion
+
+Window {
+    id: 'w'
+    visible: true
+    title: '易森-PySide6'
+    width: 400
+    height: 300
+    color: 'green'
+
+    Item {
+        x: 100
+        y: 100
+        width: 150
+        height: 100
+        opacity: 0.5
+        Rectangle {
+            x: 0
+            y: 0
+            width: 100
+            height: 50
+            color: 'red'
+        }
+        Rectangle {
+            x: 10
+            y: 10
+            width: 100
+            height: 50
+            color: 'blue'
+        }
+    }
+}
+'''
+
+engine = QQmlApplicationEngine()
+engine.loadData(qml_string.encode('utf-8'))
+
+# 检查QML字符串是否有错误
+from PySide6.QtQml import QQmlComponent
+import sys
+comp = QQmlComponent(engine)
+comp.setData(qml_string.encode(),'')
+if comp.isError():
+    sys.exit()
+
+app.exec()
+```
+
+![2027_71.2_1](pyside6_pro.assets/2027_71.2_1.png)
+
+另一个值得一说的就是三大容器属性：
+
+- `children`属性，列表类型，表示放置在其中的可视对象。
+- `resources`属性，列表类型，表示放置在其中的非可视对象。
+- `data`属性，列表类型，表示放置在其中的对象（含可视对象、非可视对象）。
+
+为什么说这三个属性是容器属性？
+
+先说一下什么是容器。恰如前面示例中所写的那样，直接在可视对象中添加其他可视对象，被添加的可视对象就像放在一个容器内一样，随同容器一起显示，透明度也会一同改变。
+
+如果不是直接添加，而是将其添加到属性对应列表中，能够实现同样效果的话，该属性就是容器属性。
+
+将两个矩形添加到`children`属性，效果相同：
+
+```python
+from PySide6.QtGui import QGuiApplication
+from PySide6.QtQml import QQmlApplicationEngine
+
+app = QGuiApplication()
+
+qml_string = '''
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Controls.Fusion
+
+Window {
+    id: 'w'
+    visible: true
+    title: '易森-PySide6'
+    width: 400
+    height: 300
+    color: 'green'
+
+    Item {
+        x: 100
+        y: 100
+        width: 150
+        height: 100
+        opacity: 0.5
+        children: [
+            Rectangle {
+                x: 0
+                y: 0
+                width: 100
+                height: 50
+                color: 'red'
+            },
+            Rectangle {
+                x: 10
+                y: 10
+                width: 100
+                height: 50
+                color: 'blue'
+            }
+        ]
+    }
+}
+'''
+
+engine = QQmlApplicationEngine()
+engine.loadData(qml_string.encode('utf-8'))
+
+# 检查QML字符串是否有错误
+from PySide6.QtQml import QQmlComponent
+import sys
+comp = QQmlComponent(engine)
+comp.setData(qml_string.encode(),'')
+if comp.isError():
+    sys.exit()
+
+app.exec()
+```
+
+![2027_71.2_1](pyside6_pro.assets/2027_71.2_1.png)
+
+`resources`属性虽然也是容器属性，但该属性即使放置可视对象也不会显示，因此常用于放置非可视对象：
+
+```python
+from PySide6.QtGui import QGuiApplication
+from PySide6.QtQml import QQmlApplicationEngine
+
+app = QGuiApplication()
+
+qml_string = '''
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Controls.Fusion
+
+Window {
+    id: 'w'
+    visible: true
+    title: '易森-PySide6'
+    width: 400
+    height: 300
+    color: 'green'
+    property bool is_blue: false
+    Item {
+        x: 100
+        y: 100
+        width: 150
+        height: 100
+        opacity: 0.5
+        Rectangle {
+            id: 'rect'
+            x: 0
+            y: 0
+            width: 100
+            height: 50
+            color: 'red'
+        }
+        resources: [
+            Timer {
+                id: 'timer'
+                interval: 1000
+                repeat: true
+                running: true
+                onTriggered: {
+                    rect.color = (is_blue?'red':'blue')
+                    is_blue = !is_blue
+                }
+            }
+        ]
+    }
+}
+'''
+
+engine = QQmlApplicationEngine()
+engine.loadData(qml_string.encode('utf-8'))
+
+# 检查QML字符串是否有错误
+from PySide6.QtQml import QQmlComponent
+import sys
+comp = QQmlComponent(engine)
+comp.setData(qml_string.encode(),'')
+if comp.isError():
+    sys.exit()
+
+app.exec()
+```
+
+![2027_71.2_2](pyside6_pro.assets/2027_71.2_2.gif)
+
+无论是不是可视对象都可以直接添加。而直接添加，实际上是添加到`data`属性中（遵循先后顺序）。因此，`data`属性堪称最万能的容器属性：
+
+```python
+from PySide6.QtGui import QGuiApplication
+from PySide6.QtQml import QQmlApplicationEngine
+
+app = QGuiApplication()
+
+qml_string = '''
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Controls.Fusion
+
+Window {
+    id: 'w'
+    visible: true
+    title: '易森-PySide6'
+    width: 400
+    height: 300
+    color: 'green'
+
+    Item {
+        x: 100
+        y: 100
+        width: 150
+        height: 100
+        opacity: 0.5
+        data: [
+            Rectangle {
+                x: 0
+                y: 0
+                width: 100
+                height: 50
+                color: 'red'
+            },
+        ]
+        Rectangle {
+            x: 10
+            y: 10
+            width: 100
+            height: 50
+            color: 'blue'
+        }
+    }
+}
+'''
+
+engine = QQmlApplicationEngine()
+engine.loadData(qml_string.encode('utf-8'))
+
+# 检查QML字符串是否有错误
+from PySide6.QtQml import QQmlComponent
+import sys
+comp = QQmlComponent(engine)
+comp.setData(qml_string.encode(),'')
+if comp.isError():
+    sys.exit()
+
+app.exec()
+```
+
+![2027_71.2_1](pyside6_pro.assets/2027_71.2_1.png)
+
+不过，虽然本节介绍了三个容器属性，但在实际编程中不需要考虑具体属性的区别，直接添加即可，简单且不会出错。
+
+### 71.3 `Item`类的属性——实际使用时因地制宜
+
+虽然三个容器属性是`Item`类的属性，但不代表着所有继承了`Item`类的可视对象都适合使用。在部分可视对象中，会使用自定义属性管理容器内的可视对象，使用自定义属性才能获取到预期的可视对象，盲目使用这三个容器属性反而不合适。
+
+`ScrollView`控件使用`contentChildren`属性管理容器内的可视对象，因此该属性对应的可视对象就是`Column`对象：
+
+```python
+from PySide6.QtGui import QGuiApplication
+from PySide6.QtQml import QQmlApplicationEngine
+
+app = QGuiApplication()
+
+qml_string = '''
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Controls.Fusion
+
+Window {
+    id: 'w'
+    visible: true
+    title: '易森-PySide6'
+    width: 400
+    height: 300
+    color: 'green'
+
+    ScrollView {
+        id: 'sv'
+        x: 10
+        y: 20
+        width: 150
+        height: 50
+        Column {
+            Button {
+                width: 150
+                height: 50
+                palette.buttonText: 'black'
+                text: '按钮'
+                onClicked: console.log(sv.contentChildren)
+            }
+        }
+    }
+    
+}
+'''
+
+engine = QQmlApplicationEngine()
+engine.loadData(qml_string.encode('utf-8'))
+
+# 检查QML字符串是否有错误
+from PySide6.QtQml import QQmlComponent
+import sys
+comp = QQmlComponent(engine)
+comp.setData(qml_string.encode(),'')
+if comp.isError():
+    sys.exit()
+
+app.exec()
+```
+
+点击按钮，终端将输出如下内容：
+
+```python
+qml: [QQuickColumn(0x29a92a028c0)]
+```
+
+如果将`contentChildren`替换为`children`或者`data`，点击按钮，终端将输出如下内容：
+
+```python
+qml: [QQuickFlickable(0x2adb3f8ab80),ScrollBar_QMLTYPE_4(0x2adb04709d0),ScrollBar_QMLTYPE_4(0x2adb0470d90)]
+```
+
+明显与源代码中的层级对不上。
+
+## 72 QML控件——弹出控件（更新中）
 
 相关文档：https://doc.qt.io/qt-6/zh/qtquickcontrols-index.html#popup-controls
 
+### 72.1 `Popup`类——弹出控件的基类
+
+相关文档：https://doc.qt.io/qt-6/zh/qml-qtquick-controls-popup.html
+
+在介绍其他弹出控件之前，需要先简单了解一下`Popup`类，它是其他弹出控件的基类，弹出控件涉及到的方法、属性都源于该类。
+
+一说起弹出控件，弹出操作是绕不过的坎。在`Popup`类中，有两种弹出操作：
+
+- `visible`属性，布尔类型，内容可见与不可见切换开关，内容可见的另一个意思就是弹出。
+- `open`方法，可以主动显示想要弹出的内容，本质上和修改`visible`属性一样，但调用方法更适合联动信号。
+
+与弹出相反的就是关闭，修改的属性依然是`visible`属性，若是调用方法，则是`close`方法。默认情况下，点击控件外的空白处也能关闭，但该行为依赖关闭策略，并非子类全部适用。
+
+注意，虽然弹出操作和关闭操作在子类中都有效，但部分弹出控件有自动弹出、关闭的特殊设计，使用具体控件时，需要根据控件的实际行为灵活选用相关操作，避免破坏控件原本设计好的操作逻辑。
+
+示例如下：
+
+```python
+from PySide6.QtGui import QGuiApplication
+from PySide6.QtQml import QQmlApplicationEngine
+
+app = QGuiApplication()
+
+qml_string = '''
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Controls.Fusion
+
+Window {
+    id: 'w'
+    visible: true
+    title: '易森-PySide6'
+    width: 400
+    height: 300
+    color: 'green'
+
+    Popup {
+        id:'popup'
+        width: 200
+        height: 200
+        anchors.centerIn: parent
+        Button {
+            anchors.right: parent.right
+            anchors.bottom: parent.bottom
+            text: '关闭'
+            onClicked: popup.close()
+        }
+    }
+
+    Button {
+        text:'打开弹出内容'
+        anchors.centerIn: parent
+        onClicked: popup.open()
+    }
+}
+'''
+
+engine = QQmlApplicationEngine()
+engine.loadData(qml_string.encode('utf-8'))
+
+# 检查QML字符串是否有错误
+from PySide6.QtQml import QQmlComponent
+import sys
+comp = QQmlComponent(engine)
+comp.setData(qml_string.encode(),'')
+if comp.isError():
+    sys.exit()
+
+app.exec()
+```
+
+![2027_72.1_1](pyside6_pro.assets/2027_72.1_1.gif)
+
+### 72.2 `Dialog`类——对话框（更新中）
+
+相关文档：https://doc.qt.io/qt-6/zh/qml-qtquick-controls-dialog.html
+
+上一节的示例看上去很像弹出了对话框，那本节就介绍一下Qt提供的对话框。
+
+相比于上一节中的高仿对话框，Qt提供的对话框不管是外观还是功能，都丰富不少：
+
+```python
+from PySide6.QtGui import QGuiApplication
+from PySide6.QtQml import QQmlApplicationEngine
+
+app = QGuiApplication()
+
+qml_string = '''
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Controls.Fusion
+
+Window {
+    id: 'w'
+    visible: true
+    title: '易森-PySide6'
+    width: 400
+    height: 300
+    color: 'green'
+
+    Dialog {
+        id:'dialog'
+        title: '对话框'
+        anchors.centerIn: parent
+        standardButtons: Dialog.Ok
+    }
+
+    Button {
+        text:'打开对话框'
+        anchors.centerIn: parent
+        onClicked: dialog.open()
+    }
+}
+'''
+
+engine = QQmlApplicationEngine()
+engine.loadData(qml_string.encode('utf-8'))
+
+# 检查QML字符串是否有错误
+from PySide6.QtQml import QQmlComponent
+import sys
+comp = QQmlComponent(engine)
+comp.setData(qml_string.encode(),'')
+if comp.isError():
+    sys.exit()
+
+app.exec()
+```
+
+![2027_72.2_1](pyside6_pro.assets/2027_72.2_1.png)
+
+从运行结果可以看到，对话框有标题、预置按钮，无需复杂的代码，只需设置指定属性即可。在`Dialog`类中，常用的属性如下：
+
+- 
 
 
 
 
 
 
-## 7x QML控件——菜单控件（更新中）
+
+```python
+from PySide6.QtGui import QGuiApplication
+from PySide6.QtQml import QQmlApplicationEngine
+
+app = QGuiApplication()
+
+qml_string = '''
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Controls.Fusion
+
+Window {
+    id: 'w'
+    visible: true
+    title: '易森-PySide6'
+    width: 400
+    height: 300
+    color: 'green'
+
+    Button {
+        text:'打开工具提示'
+        anchors.centerIn: parent
+        ToolTip.text: '工具提示'
+    }
+    
+}
+'''
+
+engine = QQmlApplicationEngine()
+engine.loadData(qml_string.encode('utf-8'))
+
+# 检查QML字符串是否有错误
+from PySide6.QtQml import QQmlComponent
+import sys
+comp = QQmlComponent(engine)
+comp.setData(qml_string.encode(),'')
+if comp.isError():
+    sys.exit()
+
+app.exec()
+```
+
+
+
+
+
+菜单虽然也是弹出控件，但菜单涉及的控件比较多，故单独开了一章，具体用法详见后续的相关章节。
+
+## 73 QML控件——菜单控件（更新中）
 
 相关文档：https://doc.qt.io/qt-6/zh/qtquickcontrols-index.html#menu-controls
 
 
+
+```python
+from PySide6.QtGui import QGuiApplication
+from PySide6.QtQml import QQmlApplicationEngine
+
+app = QGuiApplication()
+
+qml_string = '''
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Controls.Fusion
+
+Window {
+    id: 'w'
+    visible: true
+    title: '易森-PySide6'
+    width: 400
+    height: 300
+    color: 'green'
+
+    Button {
+        id: 'button'
+        text: '打开菜单'
+        anchors.centerIn: parent
+        onClicked: menu.open()
+        Menu {
+            id: 'menu'
+            y: button.height
+            width: button.width
+            MenuItem {
+                text: '菜单项'
+            }
+        }
+    }
+    
+}
+'''
+
+engine = QQmlApplicationEngine()
+engine.loadData(qml_string.encode('utf-8'))
+
+# 检查QML字符串是否有错误
+from PySide6.QtQml import QQmlComponent
+import sys
+comp = QQmlComponent(engine)
+comp.setData(qml_string.encode(),'')
+if comp.isError():
+    sys.exit()
+
+app.exec()
+```
 
 
 

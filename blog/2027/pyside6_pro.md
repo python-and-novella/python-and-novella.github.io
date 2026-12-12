@@ -8470,7 +8470,7 @@ qml: [QQuickFlickable(0x2adb3f8ab80),ScrollBar_QMLTYPE_4(0x2adb04709d0),ScrollBa
 
 明显与源代码中的层级对不上。
 
-## 72 QML控件——弹出控件（更新中）
+## 72 QML控件——弹出控件
 
 相关文档：https://doc.qt.io/qt-6/zh/qtquickcontrols-index.html#popup-controls
 
@@ -8547,7 +8547,7 @@ app.exec()
 
 ![2027_72.1_1](pyside6_pro.assets/2027_72.1_1.gif)
 
-### 72.2 `Dialog`类——对话框（更新中）
+### 72.2 `Dialog`类——对话框
 
 相关文档：https://doc.qt.io/qt-6/zh/qml-qtquick-controls-dialog.html
 
@@ -8605,15 +8605,288 @@ app.exec()
 
 ![2027_72.2_1](pyside6_pro.assets/2027_72.2_1.png)
 
-从运行结果可以看到，对话框有标题、预置按钮，无需复杂的代码，只需设置指定属性即可。在`Dialog`类中，常用的属性如下：
+从运行结果可以看到，对话框有标题、标准按钮，无需复杂的代码，只需设置指定属性即可。在`Dialog`类中，常用的属性如下：
 
-- 
+- `header`属性，表示对话框内容的页眉。注意，页眉会优先顶替对话框的标题。
+- `footer`属性，表示对话框内容的页脚。注意，页脚会优先顶替对话框的标准按钮。
+- `title`属性，表示对话框的标题。
+- `standardButtons`属性，表示对话框的标准按钮。
 
+`standardButtons`属性是枚举类型，可以使用合并运算符（`|`）同时设置多个按钮（按钮顺序固定）：
 
+```python
+from PySide6.QtGui import QGuiApplication
+from PySide6.QtQml import QQmlApplicationEngine
 
+app = QGuiApplication()
 
+qml_string = '''
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Controls.Fusion
 
+Window {
+    id: 'w'
+    visible: true
+    title: '易森-PySide6'
+    width: 400
+    height: 300
+    color: 'green'
 
+    Dialog {
+        id:'dialog'
+        title: '对话框'
+        anchors.centerIn: parent
+        standardButtons: Dialog.Ok | Dialog.Yes | Dialog.YesToAll
+    }
+
+    Button {
+        text:'打开对话框'
+        anchors.centerIn: parent
+        onClicked: dialog.open()
+    }
+}
+'''
+
+engine = QQmlApplicationEngine()
+engine.loadData(qml_string.encode('utf-8'))
+
+# 检查QML字符串是否有错误
+from PySide6.QtQml import QQmlComponent
+import sys
+comp = QQmlComponent(engine)
+comp.setData(qml_string.encode(),'')
+if comp.isError():
+    sys.exit()
+
+app.exec()
+```
+
+![2027_72.2_2](pyside6_pro.assets/2027_72.2_2.png)
+
+### 72.3 `Drawer`类——抽屉
+
+相关文档：https://doc.qt.io/qt-6/zh/qml-qtquick-controls-drawer.html
+
+常见的抽屉就是各种移动设备上通过手势滑动弹出的侧边面板，可以放置一些通常情况下隐藏的控件，避免界面上常驻太多控件。
+
+除了常规的弹出方法，抽屉可以通过滑动抽屉所在边缘的方式弹出：
+
+```python
+from PySide6.QtGui import QGuiApplication
+from PySide6.QtQml import QQmlApplicationEngine
+
+app = QGuiApplication()
+
+qml_string = '''
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Controls.Fusion
+
+Window {
+    id: 'w'
+    visible: true
+    title: '易森-PySide6'
+    width: 400
+    height: 300
+    color: 'green'
+
+    Drawer {
+        id:'drawer'
+        width: 100
+        height: w.height
+    }
+
+    Button {
+        text:'打开抽屉'
+        anchors.centerIn: parent
+        onClicked: drawer.open()
+    }
+}
+'''
+
+engine = QQmlApplicationEngine()
+engine.loadData(qml_string.encode('utf-8'))
+
+# 检查QML字符串是否有错误
+from PySide6.QtQml import QQmlComponent
+import sys
+comp = QQmlComponent(engine)
+comp.setData(qml_string.encode(),'')
+if comp.isError():
+    sys.exit()
+
+app.exec()
+```
+
+![2027_72.3_1](pyside6_pro.assets/2027_72.3_1.gif)
+
+抽屉的呼出位置可以通过`edge`属性定义：
+
+```python
+from PySide6.QtGui import QGuiApplication
+from PySide6.QtQml import QQmlApplicationEngine
+
+app = QGuiApplication()
+
+qml_string = '''
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Controls.Fusion
+
+Window {
+    id: 'w'
+    visible: true
+    title: '易森-PySide6'
+    width: 400
+    height: 300
+    color: 'green'
+
+    Drawer {
+        id:'drawer'
+        width: 100
+        height: w.height
+        edge: Qt.RightEdge
+    }
+
+    Button {
+        text:'打开抽屉'
+        anchors.centerIn: parent
+        onClicked: drawer.open()
+    }
+}
+'''
+
+engine = QQmlApplicationEngine()
+engine.loadData(qml_string.encode('utf-8'))
+
+# 检查QML字符串是否有错误
+from PySide6.QtQml import QQmlComponent
+import sys
+comp = QQmlComponent(engine)
+comp.setData(qml_string.encode(),'')
+if comp.isError():
+    sys.exit()
+
+app.exec()
+```
+
+如果想要禁用手势呼出抽屉，可以设置`interactive`属性为`false`。注意，点击空白处关闭抽屉也是手势，禁用手势之后最好在额外添加一个关闭抽屉的按钮。
+
+示例如下：
+
+```python
+from PySide6.QtGui import QGuiApplication
+from PySide6.QtQml import QQmlApplicationEngine
+
+app = QGuiApplication()
+
+qml_string = '''
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Controls.Fusion
+
+Window {
+    id: 'w'
+    visible: true
+    title: '易森-PySide6'
+    width: 400
+    height: 300
+    color: 'green'
+
+    Drawer {
+        id:'drawer'
+        width: 100
+        height: w.height
+        interactive: false
+        Button {
+            text:'关闭抽屉'
+            anchors.centerIn: parent
+            onClicked: drawer.close()
+        }
+    }
+
+    Button {
+        text:'打开抽屉'
+        anchors.centerIn: parent
+        onClicked: drawer.open()
+    }
+}
+'''
+
+engine = QQmlApplicationEngine()
+engine.loadData(qml_string.encode('utf-8'))
+
+# 检查QML字符串是否有错误
+from PySide6.QtQml import QQmlComponent
+import sys
+comp = QQmlComponent(engine)
+comp.setData(qml_string.encode(),'')
+if comp.isError():
+    sys.exit()
+
+app.exec()
+```
+
+![2027_72.3_2](pyside6_pro.assets/2027_72.3_2.png)
+
+或者只设置`dragMargin`属性为`0`，这样就能变相禁用呼出抽屉的手势，但是保留关闭抽屉的手势。
+
+### 72.4 `ToolTip`类——工具提示
+
+相关文档：https://doc.qt.io/qt-6/zh/qml-qtquick-controls-tooltip.html
+
+工具提示可以显示提示性文字，用于解释说明控件。不同于其他弹出控件创建、添加没有限制，工具提示因为一般显示在被说明控件的附近，因此，必须在被说明控件内创建：
+
+```python
+from PySide6.QtGui import QGuiApplication
+from PySide6.QtQml import QQmlApplicationEngine
+
+app = QGuiApplication()
+
+qml_string = '''
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Controls.Fusion
+
+Window {
+    id: 'w'
+    visible: true
+    title: '易森-PySide6'
+    width: 400
+    height: 300
+    color: 'green'
+    
+    Button {
+        ToolTip {
+            id: 'tooltip'
+            text: '工具提示'
+        }
+        id: 'button'
+        text:'打开工具提示'
+        anchors.centerIn: parent
+        onClicked: tooltip.open()
+    }
+}
+'''
+
+engine = QQmlApplicationEngine()
+engine.loadData(qml_string.encode('utf-8'))
+
+# 检查QML字符串是否有错误
+from PySide6.QtQml import QQmlComponent
+import sys
+comp = QQmlComponent(engine)
+comp.setData(qml_string.encode(),'')
+if comp.isError():
+    sys.exit()
+
+app.exec()
+```
+
+![2027_72.4_1](pyside6_pro.assets/2027_72.4_1.png)
+
+不过，上面的工具提示只在点击按钮时才会显示，正常应该只需鼠标悬停即可。其实，想要解决该问题很简单，甚至用法上也更简洁——只需在被说明控件内设置`ToolTip`类的类属性`text`即可：
 
 ```python
 from PySide6.QtGui import QGuiApplication
@@ -8639,7 +8912,6 @@ Window {
         anchors.centerIn: parent
         ToolTip.text: '工具提示'
     }
-    
 }
 '''
 
@@ -8657,15 +8929,117 @@ if comp.isError():
 app.exec()
 ```
 
+![2027_72.4_2](pyside6_pro.assets/2027_72.4_2.png)
 
+类属性的用法让工具提示变得更简单，类方法`show`则让按需显示工具提示的操作同样变得简单。同样时点击按钮显示工具提示，直接调用类方法的话，无需事先创建工具提示，创建、显示一步到位：
 
+```python
+from PySide6.QtGui import QGuiApplication
+from PySide6.QtQml import QQmlApplicationEngine
 
+app = QGuiApplication()
 
-菜单虽然也是弹出控件，但菜单涉及的控件比较多，故单独开了一章，具体用法详见后续的相关章节。
+qml_string = '''
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Controls.Fusion
+
+Window {
+    id: 'w'
+    visible: true
+    title: '易森-PySide6'
+    width: 400
+    height: 300
+    color: 'green'
+
+    Button {
+        text:'打开工具提示'
+        anchors.centerIn: parent
+        onClicked: ToolTip.show('工具提示')
+    }
+}
+'''
+
+engine = QQmlApplicationEngine()
+engine.loadData(qml_string.encode('utf-8'))
+
+# 检查QML字符串是否有错误
+from PySide6.QtQml import QQmlComponent
+import sys
+comp = QQmlComponent(engine)
+comp.setData(qml_string.encode(),'')
+if comp.isError():
+    sys.exit()
+
+app.exec()
+```
+
+![2027_72.4_2](pyside6_pro.assets/2027_72.4_2.png)
+
+`ToolTip`类常用的类属性如下：
+
+- `text`属性，字符串类型，表示工具提示的内容。
+- `delay`属性，整数类型，单位毫秒，表示工具提示的显示延迟。
+- `timeout`属性，整数类型，单位毫秒，表示工具提示的持续时长。
+- `toolTip`属性，表示通过类属性创建的工具提示实例。如果想要控制通过类属性创建的工具提示，则必须通过该属性使用相应的方法。
+
+示例如下：
+
+```python
+from PySide6.QtGui import QGuiApplication
+from PySide6.QtQml import QQmlApplicationEngine
+
+app = QGuiApplication()
+
+qml_string = '''
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Controls.Fusion
+
+Window {
+    id: 'w'
+    visible: true
+    title: '易森-PySide6'
+    width: 400
+    height: 300
+    color: 'green'
+
+    Button {
+        text:'打开工具提示'
+        anchors.centerIn: parent
+        ToolTip.delay: 0
+        ToolTip.timeout: 3000
+        ToolTip.text: '工具提示'
+        onClicked: ToolTip.toolTip.open()
+    }
+}
+'''
+
+engine = QQmlApplicationEngine()
+engine.loadData(qml_string.encode('utf-8'))
+
+# 检查QML字符串是否有错误
+from PySide6.QtQml import QQmlComponent
+import sys
+comp = QQmlComponent(engine)
+comp.setData(qml_string.encode(),'')
+if comp.isError():
+    sys.exit()
+
+app.exec()
+```
+
+鼠标悬停时会显示工具提示3秒，点击按钮同样能显示3秒。
 
 ## 73 QML控件——菜单控件（更新中）
 
 相关文档：https://doc.qt.io/qt-6/zh/qtquickcontrols-index.html#menu-controls
+
+菜单虽然也是弹出控件，但菜单相关的用法比较多且常用，故单独开一章介绍。
+
+### 73.1 `Menu`类——普通菜单（更新中）
+
+相关文档：https://doc.qt.io/qt-6/zh/qml-qtquick-controls-menu.html
 
 
 
@@ -8719,6 +9093,26 @@ if comp.isError():
 
 app.exec()
 ```
+
+
+
+
+
+
+
+### 73.2 `ContextMenu`类——右键菜单（更新中）
+
+相关文档：https://doc.qt.io/qt-6/zh/qml-qtquick-controls-contextmenu.html
+
+
+
+
+
+
+
+### 73.3 `MenuBar`类——下拉菜单（更新中）
+
+相关文档：https://doc.qt.io/qt-6/zh/qml-qtquick-controls-menubar.html
 
 
 

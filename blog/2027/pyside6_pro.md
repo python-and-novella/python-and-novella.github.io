@@ -9069,14 +9069,13 @@ Window {
         onClicked: menu.open()
         Menu {
             id: 'menu'
-            y: button.height
-            width: button.width
+            y: 50
+            width: 100
             MenuItem {
                 text: '菜单项'
             }
         }
     }
-    
 }
 '''
 
@@ -9106,6 +9105,53 @@ app.exec()
 
 
 
+```python
+from PySide6.QtGui import QGuiApplication
+from PySide6.QtQml import QQmlApplicationEngine
+
+app = QGuiApplication()
+
+qml_string = '''
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Controls.Fusion
+
+Window {
+    id: 'w'
+    visible: true
+    title: '易森-PySide6'
+    width: 400
+    height: 300
+    color: 'green'
+
+    Button {
+        id: 'button'
+        text: '右键打开菜单'
+        anchors.centerIn: parent
+        ContextMenu.menu: Menu {
+            width: 100
+            MenuItem {
+                text: '菜单项'
+            }
+        }
+    }
+}
+'''
+
+engine = QQmlApplicationEngine()
+engine.loadData(qml_string.encode('utf-8'))
+
+# 检查QML字符串是否有错误
+from PySide6.QtQml import QQmlComponent
+import sys
+comp = QQmlComponent(engine)
+comp.setData(qml_string.encode(),'')
+if comp.isError():
+    sys.exit()
+
+app.exec()
+```
+
 
 
 
@@ -9113,6 +9159,54 @@ app.exec()
 ### 73.3 `MenuBar`类——下拉菜单（更新中）
 
 相关文档：https://doc.qt.io/qt-6/zh/qml-qtquick-controls-menubar.html
+
+
+
+```python
+from PySide6.QtGui import QGuiApplication
+from PySide6.QtQml import QQmlApplicationEngine
+
+app = QGuiApplication()
+
+qml_string = '''
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Controls.Fusion
+
+Window {
+    id: 'w'
+    visible: true
+    title: '易森-PySide6'
+    width: 400
+    height: 300
+    color: 'green'
+
+    MenuBar {
+        anchors.centerIn: parent
+        Menu {
+            title: '菜单'
+            width: 100
+            MenuItem {
+                text: '菜单项'
+            }
+        }
+    }
+}
+'''
+
+engine = QQmlApplicationEngine()
+engine.loadData(qml_string.encode('utf-8'))
+
+# 检查QML字符串是否有错误
+from PySide6.QtQml import QQmlComponent
+import sys
+comp = QQmlComponent(engine)
+comp.setData(qml_string.encode(),'')
+if comp.isError():
+    sys.exit()
+
+app.exec()
+```
 
 
 

@@ -5646,7 +5646,7 @@ ui.run(
 
 本章主要内容源自于《NiceGUI札记》第18章《管理静态文件、媒体文件》。
 
-Flet有资产的概念，对于NiceGUI来说也有。比如，上一章中的挂载目录就是NiceGUI资产管理的体现：
+Flet有资产的概念，对于NiceGUI来说也有，比如，上一章中的挂载目录就是NiceGUI资产管理的体现：
 
 ```python
 from nicegui import ui,app

@@ -3758,6 +3758,39 @@ print(b)
 # 结果为：{'a': 1, 'b': 3}
 ```
 
+### 7 嵌套推导式虽好，但不要滥用
+
+原本写完推导式中的解包之后，本章内容已经结束，但笔者在回顾上一节时，发现推导式中的解包在面对三层及以上的嵌套时，依然要回归之前版本的写法。此时，笔者意识到，三层及以上嵌套推导式不再是蜜糖，而是一种毒药，晦涩难懂的程度会随着层数的增加而显著增加。
+
+在此，笔者需要为前面的内容打个补丁：
+
+- 当嵌套层数为两层时，嵌套推导式可以减少代码行数，在 Python 3.15 以上版本使用嵌套推导式解包还能进一步减少代码。
+- 当嵌套层数为三层及以上时，**不推荐**使用嵌套推导式。
+
+那么，嵌套层数为三层及以上，该怎么解包？
+
+正所谓大道至简，此时使用 for 循环，虽然看上去有些“笨拙”，但是代码可读写较好，综合来看反而是最优解：
+
+```python
+a = [
+    [
+        [1,2],
+        [3,4]
+    ],
+    [
+        [5,6],
+        [7,8]
+    ]
+]
+b = []
+for i in a:
+    for k in i:
+        for j in k:
+            b.append(j)
+print(b)
+# 结果为：[1, 2, 3, 4, 5, 6, 7, 8]
+```
+
 （完）
 
 ## 2712期：字体（更新中）
@@ -3916,11 +3949,45 @@ uvicorn.run(app)
 
 
 
-## 271x期：xxx（更新中）
+## 271x期：Ludic（更新中）
 
 ### 0 本期主要内容
 
 （编写本期主要内容和标题，同时作为内容规划）
+
+
+
+
+
+https://getludic.dev/docs/integrations#fastapi
+
+
+
+```python
+import uvicorn
+from fastapi import FastAPI
+from ludic.html import html, head, body, div, h1, p, title, b
+from ludic.contrib.fastapi import LudicRoute
+
+app = FastAPI()
+app.router.route_class = LudicRoute
+
+@app.get('/')
+def index():
+    return html(
+        head(title('Hello World')),
+        body(
+            div(
+                h1('Hello World'),
+                p(t'Hello {b('World')}'),
+            )
+        )
+    )
+
+uvicorn.run(app)
+```
+
+
 
 
 

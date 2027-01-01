@@ -9031,17 +9031,19 @@ app.exec()
 
 鼠标悬停时会显示工具提示3秒，点击按钮同样能显示3秒。
 
-## 73 QML控件——菜单控件（更新中）
+## 73 QML控件——菜单控件
 
 相关文档：https://doc.qt.io/qt-6/zh/qtquickcontrols-index.html#menu-controls
 
 菜单虽然也是弹出控件，但菜单相关的用法比较多且常用，故单独开一章介绍。
 
-### 73.1 `Menu`类——普通菜单（更新中）
+### 73.1 `Menu`类——普通菜单
 
 相关文档：https://doc.qt.io/qt-6/zh/qml-qtquick-controls-menu.html
 
+不管是左键点击弹出的一般菜单，还是右键点击弹出的上下文菜单（也叫右键菜单），亦或是以下拉形式弹出的下拉菜单，万变不离其宗，其本质都是弹出普通菜单。因此，本节就先从基础入手，看一下普通菜单的用法，至于其他弹出形式，都不过是将普通菜单放在不同的位置。
 
+依照惯例，先来个简单的示例：
 
 ```python
 from PySide6.QtGui import QGuiApplication
@@ -9093,17 +9095,206 @@ if comp.isError():
 app.exec()
 ```
 
+![2027_73.1_1](pyside6_pro.assets/2027_73.1_1.png)
 
+示例使用`open`方法弹出菜单，菜单弹出位置则取决于菜单创建时定义的坐标（相对于父控件）。
 
+除了`open`方法，还可以使用`popup`方法弹出菜单。相比于`open`方法的弹出位置取决于菜单创建时定义的坐标，`popup`方法在调用时默认使用鼠标当前位置作为菜单的弹出位置，也可以额外传入坐标用作菜单的弹出位置。示例如下：
 
+```python
+from PySide6.QtGui import QGuiApplication
+from PySide6.QtQml import QQmlApplicationEngine
 
+app = QGuiApplication()
 
+qml_string = '''
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Controls.Fusion
 
-### 73.2 `ContextMenu`类——右键菜单（更新中）
+Window {
+    id: 'w'
+    visible: true
+    title: '易森-PySide6'
+    width: 400
+    height: 300
+    color: 'green'
+
+    Button {
+        id: 'button'
+        text: '打开菜单'
+        anchors.centerIn: parent
+        onClicked: menu.popup(0,50)
+        Menu {
+            id: 'menu'
+            y: 50
+            width: 100
+            MenuItem {
+                text: '菜单项'
+            }
+        }
+    }
+}
+'''
+
+engine = QQmlApplicationEngine()
+engine.loadData(qml_string.encode('utf-8'))
+
+# 检查QML字符串是否有错误
+from PySide6.QtQml import QQmlComponent
+import sys
+comp = QQmlComponent(engine)
+comp.setData(qml_string.encode(),'')
+if comp.isError():
+    sys.exit()
+
+app.exec()
+```
+
+简单总结一下：
+
+| 弹出方法    | 弹出位置                 | 用途                                     |
+| ----------- | ------------------------ | ---------------------------------------- |
+| `open`方法  | 创建时定义的坐标         | 固定位置弹出菜单                         |
+| `popup`方法 | 鼠标位置或者传入指定坐标 | 鼠标处弹出右键菜单或者菜单弹出位置不固定 |
+
+除了菜单的弹出方法，要说对菜单而言最重要的，就是如何构建菜单。
+
+上面的示例直观地展示了菜单的基本结构，就和一般QML的结构一样，都是树形结构，最终显示出来的菜单层级也和代码一致。
+
+不过，对于菜单的内容而言，并不局限于`MenuItem`类，还有其他类型。
+
+`MenuSeparator`类，表示分隔线，用于分隔某些功能差别较大的菜单内容，使其看起来与其他内容之间有较为明显的分界。
+
+`Action`类，表示动作。动作不是可见的控件，但将其放在菜单中时，菜单控件会根据动作生成相应的菜单项。动作的具体用法之后会单独介绍，这里可以将其等同于`MenuItem`类。
+
+`Menu`类，表示子菜单。没错，如果将一个普通菜单当作菜单内容的话，这个菜单内容就会变成可以弹出二级菜单的子菜单。需要注意的是，`Menu`类的`title`属性表示菜单标题，一般情况下不会显示；但菜单作为子菜单显示时，标题则会显示为上级菜单中对应该子菜单的菜单项。
+
+示例如下：
+
+```python
+from PySide6.QtGui import QGuiApplication
+from PySide6.QtQml import QQmlApplicationEngine
+
+app = QGuiApplication()
+
+qml_string = '''
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Controls.Fusion
+
+Window {
+    id: 'w'
+    visible: true
+    title: '易森-PySide6'
+    width: 400
+    height: 300
+    color: 'green'
+
+    Button {
+        id: 'button'
+        text: '打开菜单'
+        anchors.centerIn: parent
+        onClicked: menu.open()
+        Menu {
+            id: 'menu'
+            y: 50
+            width: 100
+            MenuItem {
+                text: '菜单项'
+            }
+            MenuSeparator {}
+            Action {
+                text: '动作'
+            }
+            Menu {
+                title: '子菜单'
+                width: 100
+                MenuItem {                    
+                    text: '子菜单项'
+                }
+            }
+        }
+    }
+}
+'''
+
+engine = QQmlApplicationEngine()
+engine.loadData(qml_string.encode('utf-8'))
+
+# 检查QML字符串是否有错误
+from PySide6.QtQml import QQmlComponent
+import sys
+comp = QQmlComponent(engine)
+comp.setData(qml_string.encode(),'')
+if comp.isError():
+    sys.exit()
+
+app.exec()
+```
+
+![2027_73.1_2](pyside6_pro.assets/2027_73.1_2.png)
+
+构建菜单通常会使用`MenuItem`类——菜单项作为菜单内容，这里也顺便说一下如何定义菜单项的文本以及点击之后的操作。
+
+`MenuItem`类继承自`AbstractButton`控件，本质上和按钮类似，因此，其`text`属性表示显示的文本，点击之后的操作则要通过连接信号实现：
+
+```python
+from PySide6.QtGui import QGuiApplication
+from PySide6.QtQml import QQmlApplicationEngine
+
+app = QGuiApplication()
+
+qml_string = '''
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Controls.Fusion
+
+Window {
+    id: 'w'
+    visible: true
+    title: '易森-PySide6'
+    width: 400
+    height: 300
+    color: 'green'
+
+    Button {
+        id: 'button'
+        text: '打开菜单'
+        anchors.centerIn: parent
+        onClicked: menu.open()
+        Menu {
+            id: 'menu'
+            y: 50
+            width: 100
+            MenuItem {
+                text: '退出程序'
+                onClicked: Qt.quit()
+            }
+        }
+    }
+}
+'''
+
+engine = QQmlApplicationEngine()
+engine.loadData(qml_string.encode('utf-8'))
+
+# 检查QML字符串是否有错误
+from PySide6.QtQml import QQmlComponent
+import sys
+comp = QQmlComponent(engine)
+comp.setData(qml_string.encode(),'')
+if comp.isError():
+    sys.exit()
+
+app.exec()
+```
+
+### 73.2 `ContextMenu`类——右键菜单
 
 相关文档：https://doc.qt.io/qt-6/zh/qml-qtquick-controls-contextmenu.html
 
-
+虽然上一节介绍普通菜单的弹出方法时，表明`popup`方法可用于在鼠标处弹出右键菜单，但在实际开发中，使用右键菜单并不需要这么麻烦，只需为`ContextMenu`类的类属性——`menu`属性定义菜单，即可让其通过右键弹出：
 
 ```python
 from PySide6.QtGui import QGuiApplication
@@ -9152,15 +9343,13 @@ if comp.isError():
 app.exec()
 ```
 
+![2027_73.2_1](pyside6_pro.assets/2027_73.2_1.png)
 
-
-
-
-### 73.3 `MenuBar`类——下拉菜单（更新中）
+### 73.3 `MenuBar`类——下拉菜单
 
 相关文档：https://doc.qt.io/qt-6/zh/qml-qtquick-controls-menubar.html
 
-
+虽然可以巧妙设置菜单弹出的位置，模拟下拉菜单的效果：
 
 ```python
 from PySide6.QtGui import QGuiApplication
@@ -9181,10 +9370,14 @@ Window {
     height: 300
     color: 'green'
 
-    MenuBar {
+    Button {
+        id: 'button'
+        text: '模拟下拉菜单'
         anchors.centerIn: parent
+        onClicked: menu.open()
         Menu {
-            title: '菜单'
+            id: 'menu'
+            y: button.height
             width: 100
             MenuItem {
                 text: '菜单项'
@@ -9208,9 +9401,64 @@ if comp.isError():
 app.exec()
 ```
 
+![2027_73.3_1](pyside6_pro.assets/2027_73.3_1.png)
 
+但是，使用`MenuBar`类的话，不仅代码更简单（无需额外写弹出菜单的代码），视觉效果和交互效果还更好：
 
+```python
+from PySide6.QtGui import QGuiApplication
+from PySide6.QtQml import QQmlApplicationEngine
 
+app = QGuiApplication()
+
+qml_string = '''
+import QtQuick
+import QtQuick.Controls
+import QtQuick.Controls.Fusion
+
+Window {
+    id: 'w'
+    visible: true
+    title: '易森-PySide6'
+    width: 400
+    height: 300
+    color: 'green'
+
+    MenuBar {
+        anchors.centerIn: parent
+        Menu {
+            title: '下拉菜单1'
+            width: 100
+            MenuItem {
+                text: '菜单项'
+            }
+        }
+        Menu {
+            title: '下拉菜单2'
+            width: 100
+            MenuItem {
+                text: '菜单项'
+            }
+        }
+    }
+}
+'''
+
+engine = QQmlApplicationEngine()
+engine.loadData(qml_string.encode('utf-8'))
+
+# 检查QML字符串是否有错误
+from PySide6.QtQml import QQmlComponent
+import sys
+comp = QQmlComponent(engine)
+comp.setData(qml_string.encode(),'')
+if comp.isError():
+    sys.exit()
+
+app.exec()
+```
+
+![2027_73.3_2](pyside6_pro.assets/2027_73.3_2.png)
 
 ## 7x 自定义QML控件（QtQuick控件）（更新中）
 
